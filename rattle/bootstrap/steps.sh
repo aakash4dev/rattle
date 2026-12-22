@@ -187,13 +187,24 @@ compile_with_prover() {
   step "$@" rattle imports "$2"/*.object
 }
 
-# optimize COMPILER FOLDER [-O3]. It compiles the whole compiler, by default as a dev build.
+# fit_jobs GIBIBYTES: how many jobs of that size fit in the available memory, at least one and at most one
+# per processor. $JOBS overrides it.
+fit_jobs() {
+  local fit
+  fit=$(awk -v kib="$(($1 * 1048576))" '/^MemAvailable/ { print ($2 < kib ? 1 : int($2 / kib)) }' /proc/meminfo)
+  echo "${JOBS:-$((fit < $(nproc) ? fit : $(nproc)))}"
+}
+
+# optimize COMPILER FOLDER [-O3]. It compiles the whole compiler, by default as a dev build. Each job is
+# assumed to take up to $OPTIMIZE_JOB_MEMORY GiB, 4 by default, so a machine with many processors and little
+# memory runs fewer of them at once.
 optimize() {
-  local crate job jobs=()
+  local crate job jobs=() limit
+  limit=$(fit_jobs "${OPTIMIZE_JOB_MEMORY:-4}")
   compile "$1" "$2" compiler/cli/rattle bodies
 
   for crate in $(crates compiler/cli/rattle); do
-    [ ${#jobs[@]} -lt "$(nproc)" ] || { wait "${jobs[0]}"; jobs=("${jobs[@]:1}"); }
+    [ ${#jobs[@]} -lt "$limit" ] || { wait "${jobs[0]}"; jobs=("${jobs[@]:1}"); }
     optimize_crate "$1" "$2" "$crate" "${@:3}" &
     jobs+=($!)
   done
