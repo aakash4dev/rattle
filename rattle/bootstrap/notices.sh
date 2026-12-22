@@ -78,12 +78,15 @@ notices_in() {
   find "$1" -path "$1/build" -prune -o -type f -regex '.*/\(\(UN\)?LICEN[CS]E\|NOTICE\|COPYING\|COPYRIGHT\|AUTHORS\)[^/]*' -printf '%P\n'
 }
 
-copy "$rattle" rattle $(notices_in "$rattle")
+mapfile -t notices < <(notices_in "$rattle")
+copy "$rattle" rattle "${notices[@]}"
 copy . antt LICENSE NOTICE.md
-copy third_party antt/third_party $(notices_in third_party)
+mapfile -t notices < <(notices_in third_party)
+copy third_party antt/third_party "${notices[@]}"
 
 # The checked logic has the model's table of system calls.
-copy ../x86-model x86-model $(notices_in ../x86-model)
+mapfile -t notices < <(notices_in ../x86-model)
+copy ../x86-model x86-model "${notices[@]}"
 
 copy "$toolchain/share/doc/rust" toolchain COPYRIGHT-library.html \
   licenses/{Apache-2.0,BSD-2-Clause,LLVM-exception,MIT,NCSA,Unicode-3.0}.txt

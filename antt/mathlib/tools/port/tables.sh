@@ -64,7 +64,9 @@ python3 "$here/link.py" flat "$top" $b/src
 find $b/src -name '*.antt' -exec sed -i 's/\bmathlib\./ml./g' {} +
 python3 "$here/link.py" names "$top" > $t/names.tsv
 python3 "$here/link.py" has "$top" > $t/has.txt
-overrides=$t/TrOv.dump; for f in $(LC_ALL=C ls $b/ov); do overrides+=:$t/${f%.lean}.dump; done
+overrides=$t/TrOv.dump
+# shellcheck disable=SC2045 # ls sorts these in the C locale, and the order of the overrides matters.
+for f in $(LC_ALL=C ls $b/ov); do overrides+=:$t/${f%.lean}.dump; done
 printf '%s\n' TR_OV=$overrides TR_EXT=$t/solvers.dump TR_MADE=$t/defaults.dump TR_REFOLD=$t/TrAux.dump \
   TR_NAMES=$t/names.tsv TR_CASTS=$t/casts.tsv TR_NOINST=$t/noinst.tsv > $t/env
 set -a; source $t/env; set +a

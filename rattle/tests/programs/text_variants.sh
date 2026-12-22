@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# shellcheck shell=bash
 
 # The cases of variants.sh that are about text.
 
