@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# shellcheck shell=bash
 
 # What the scripts here share. Each sources it, with a scratch folder and each library's name and folder as arguments.
 set -euo pipefail

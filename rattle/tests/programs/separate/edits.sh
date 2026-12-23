@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# shellcheck shell=bash
 
 # The edits that study.sh makes, one at a time.
 

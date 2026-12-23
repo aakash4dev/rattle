@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# shellcheck shell=bash
 
 # Steps that run antt, each in a process of its own. The folder is a project named Build, and each module
 # begins with the file that `imports` names.

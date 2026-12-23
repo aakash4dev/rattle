@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# shellcheck shell=bash
 
 # The steps of ../bootstrap.sh. A crate is named by its Bazel label, without the leading slashes.
 #
@@ -74,11 +75,12 @@ generate_sources() {
 
 # Every stage puts this hash in the files that it writes.
 hash_compiler() {
-  local crate folders=()
+  local crate folders=() sources
   for crate in $(crates compiler/cli/rattle | grep -v cli/source-hash); do
     folders+=("$(dirname "$(root "$crate")")")
   done
-  bazel/hash_sources.sh $(find "${folders[@]}" -name '*.rt')
+  mapfile -t sources < <(find "${folders[@]}" -name '*.rt')
+  bazel/hash_sources.sh "${sources[@]}"
 }
 
 # The license header of a file of the model of x86, if it has one. The locks' sums leave it out, so it has only comments.
@@ -131,9 +133,11 @@ hash_logic() {
 
 # compile_with_antt OUTPUT. Each job takes up to 4 GiB.
 compile_with_antt() {
-  local crate dependency fit
+  local crate dependency fit names
   for crate in $(crates compiler/cli/bootstrap); do
-    echo "$(name "$crate") $PWD/$(root "$crate")" $(for dependency in $(dependencies "$crate"); do name "$dependency"; done)
+    names=()
+    for dependency in $(dependencies "$crate"); do names+=("$(name "$dependency")"); done
+    echo "$(name "$crate") $PWD/$(root "$crate")" "${names[@]}"
   done > "$1.crates"
 
   fit=$(awk '/^MemAvailable/ { print ($2 < 4.3e6 ? 1 : int($2 / 4.3e6)) }' /proc/meminfo)
