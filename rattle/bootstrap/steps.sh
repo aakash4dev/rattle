@@ -199,16 +199,22 @@ fit_jobs() {
 # assumed to take up to $OPTIMIZE_JOB_MEMORY GiB, 4 by default, so a machine with many processors and little
 # memory runs fewer of them at once.
 optimize() {
-  local crate job jobs=() limit
+  local crate limit failed=$2.failed
   limit=$(fit_jobs "${OPTIMIZE_JOB_MEMORY:-4}")
   compile "$1" "$2" compiler/cli/rattle bodies
 
+  # A new job starts as soon as any job ends, so one slow crate doesn't hold up the rest. Each job records
+  # its own failure, since `wait -n` doesn't say which job ended.
+  rm -f "$failed"
   for crate in $(crates compiler/cli/rattle); do
-    [ ${#jobs[@]} -lt "$limit" ] || { wait "${jobs[0]}"; jobs=("${jobs[@]:1}"); }
-    optimize_crate "$1" "$2" "$crate" "${@:3}" &
-    jobs+=($!)
+    while [ "$(jobs -rp | wc -l)" -ge "$limit" ]; do wait -n || true; done
+    { optimize_crate "$1" "$2" "$crate" "${@:3}" || echo "$crate" >> "$failed"; } &
   done
-  for job in "${jobs[@]}"; do wait "$job"; done
+  wait
+  if [ -s "$failed" ]; then
+    echo "error: these crates failed to optimize: $(xargs < "$failed")" >&2
+    exit 1
+  fi
 }
 
 # optimize_crate COMPILER FOLDER CRATE [-O3]. A crate may inline any function below it.
