@@ -59,7 +59,7 @@ Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of me
 ./bootstrap.sh
 ```
 
-It first checks for these tools, the musl target, AVX2 and enough memory, and stops early if one is missing. `RATTLE_SKIP_PREFLIGHT=1` skips that check. This builds AnTT with Cargo, uses AnTT to build a first compiler, and then rebuilds the compiler with itself four times, checking that the last two builds match byte for byte. The result is in `build/rattle`. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. After editing the compiler or the logic, run `./bootstrap.sh build/rattle` to rebuild from your existing compiler in about 45 minutes.
+`bootstrap.sh` first checks for these tools, the musl target, AVX2 and enough memory, and stops early if one is missing. `RATTLE_SKIP_PREFLIGHT=1` skips that check. This builds AnTT with Cargo, uses AnTT to build a first compiler, and then rebuilds the compiler with itself four times, checking that the last two builds match byte for byte. The result is in `build/rattle`. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. After editing the compiler or the logic, run `./bootstrap.sh build/rattle` to rebuild from your existing compiler in about 45 minutes.
 
 ## Testing
 

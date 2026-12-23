@@ -56,7 +56,7 @@ fi
 
 free=$(df -Pk . 2> /dev/null | awk 'NR == 2 { print int($4 / 1048576) }')
 if [ -n "$free" ] && [ "$free" -lt 10 ]; then
-  warnings+=("Only $free GB is free here, and the build needs at least about 10 GB.")
+  warnings+=("Only $free GiB is free here, and the build needs at least about 10 GB.")
 fi
 
 for warning in "${warnings[@]}"; do echo "warning: $warning" >&2; done
