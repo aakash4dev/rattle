@@ -18,6 +18,7 @@ set -euo pipefail
 
 given=${1:+$(realpath "$1")}
 cd "$(dirname "$0")"
+bootstrap/preflight.sh "$given"
 source bootstrap/steps.sh
 
 rm -rf build/stage{1..5}
