@@ -1,0 +1,39 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+# Quick checks that need no build of Rattle or AnTT: shell scripts, Markdown links and Rust formatting.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: git ls-files -z '*.sh' ':(exclude)**/third_party/**' | xargs -0 shellcheck --severity=error
+
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Markdown links
+        run: python3 -I .github/scripts/check_links.py .
+
+  rustfmt:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: antt
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install antt's toolchain
+        run: rustup toolchain install
+      - name: rustfmt
+        run: cargo fmt --all -- --check
